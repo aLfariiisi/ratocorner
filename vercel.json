@@ -1,9 +1,10 @@
 {
   "$schema": "https://vercel.sh",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/"
+  "services": {
+    "web": {
+      "type": "web",
+      "dockerfile": "Dockerfile",
+      "routePrefix": "/"
     }
-  ]
+  }
 }
