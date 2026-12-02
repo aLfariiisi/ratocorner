@@ -4,30 +4,55 @@ namespace App\Services;
 
 use App\Models\Ingredient;
 use App\Models\StockOpname;
+use RuntimeException;
 
 class StockService
 {
     public function restock(Ingredient $ingredient, float $quantity, float $unitCost, ?int $vendorId = null): void
     {
-        $oldStock = $ingredient->current_stock;
-        $oldCost = $ingredient->cost_per_unit;
+        $record = Ingredient::find($ingredient->getKey());
+
+        if (! $record) {
+            throw new RuntimeException('Data bahan baku tidak ditemukan di database.');
+        }
+
+        $oldStock = (float) $record->current_stock;
+        $oldCost = (float) $record->cost_per_unit;
         $newStock = $oldStock + $quantity;
         $newCost = $newStock > 0
             ? (($oldStock * $oldCost) + ($quantity * $unitCost)) / $newStock
             : $unitCost;
 
-        $ingredient->current_stock = $newStock;
-        $ingredient->cost_per_unit = round($newCost, 2);
+        $updateData = [
+            'current_stock' => $newStock,
+            'cost_per_unit' => round($newCost, 2),
+        ];
+
         if ($vendorId) {
-            $ingredient->vendor_id = $vendorId;
+            $updateData['vendor_id'] = $vendorId;
         }
-        $ingredient->save();
+
+        Ingredient::whereKey($record->getKey())->update($updateData);
+        $ingredient->refresh();
     }
 
     public function applyOpname(StockOpname $opname): void
     {
         $ingredient = $opname->ingredient;
-        $ingredient->current_stock = $opname->physical_stock;
-        $ingredient->save();
+
+        if (! $ingredient || ! $ingredient->getKey()) {
+            throw new RuntimeException('Data bahan baku pada stok opname tidak ditemukan.');
+        }
+
+        $record = Ingredient::find($ingredient->getKey());
+
+        if (! $record) {
+            throw new RuntimeException('Data bahan baku pada stok opname tidak ditemukan di database.');
+        }
+
+        Ingredient::whereKey($record->getKey())->update([
+            'current_stock' => $opname->physical_stock,
+        ]);
+        $ingredient->refresh();
     }
 }

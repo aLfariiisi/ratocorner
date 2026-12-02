@@ -9,7 +9,7 @@
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Yesteryear&display=swap"
         rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://jsdelivr.net"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
@@ -60,9 +60,72 @@
                     <i class="fa-solid fa-circle-check text-lg"></i>
                     <span>Pesanan Berhasil Dikirim!</span>
                 </div>
-                <p class="text-xs text-emerald-100">Nomor Pesanan: <strong
-                        class="font-mono text-white">{{ session('order_success') }}</strong>. Silakan lakukan pembayaran
-                    atau tunggu barista kami menyiapkan pesanan ke Meja {{ $table->table_number }}.</p>
+                <p class="text-xs text-emerald-100">
+                    Nomor Pesanan: <strong class="font-mono text-white">{{ session('order_success') }}</strong>.
+                    Silakan tunggu barista kami menyiapkan pesanan ke Meja {{ $table->table_number }}.
+                </p>
+            </div>
+        @endif
+
+        <!-- Error Validasi -->
+        @if($errors->any())
+            <div class="mb-5 bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl text-xs">
+                <div class="font-bold mb-1">Pesanan gagal dikirim:</div>
+                <ul class="list-disc list-inside space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <!-- Status Pesanan Meja Ini -->
+        @if(isset($tableOrders) && $tableOrders->count() > 0)
+            <div class="mb-5 bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-sm text-gray-800">
+                        <i class="fa-solid fa-receipt text-[#c1753d] mr-1.5"></i> Status Pesanan Meja {{ $table->table_number }}
+                    </h3>
+                    <span class="text-[11px] text-gray-400">{{ $tableOrders->count() }} Terbaru</span>
+                </div>
+
+                <div class="space-y-2.5">
+                    @foreach($tableOrders as $order)
+                        @php
+                            $status = $order->status ?? 'pending';
+                            $badgeClass = match($status) {
+                                'completed', 'done', 'selesai', 'paid' => 'bg-emerald-100 text-emerald-700',
+                                'processing', 'preparing', 'diproses' => 'bg-amber-100 text-amber-800',
+                                'cancelled', 'canceled', 'batal' => 'bg-red-100 text-red-700',
+                                default => 'bg-orange-100 text-[#c1753d]',
+                            };
+                            $statusLabel = match($status) {
+                                'completed', 'done', 'selesai' => 'Selesai',
+                                'paid' => 'Lunas',
+                                'processing', 'preparing', 'diproses' => 'Sedang Disiapkan',
+                                'cancelled', 'canceled', 'batal' => 'Dibatalkan',
+                                default => 'Menunggu',
+                            };
+                        @endphp
+                        <div class="flex items-center justify-between bg-[#faf5f2] px-3 py-2.5 rounded-xl border border-orange-100/80 text-xs">
+                            <div>
+                                <span class="font-mono font-bold text-gray-800">
+                                    {{ $order->order_number ?? '#' . $order->id }}
+                                </span>
+                                @if(!empty($order->customer_name))
+                                    <span class="text-gray-500 ml-1">• {{ $order->customer_name }}</span>
+                                @endif
+                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                    Metode: <strong class="uppercase text-gray-700">{{ $order->payment_method ?? '-' }}</strong> •
+                                    Total: <strong class="text-gray-700">Rp {{ number_format($order->total_price ?? 0, 0, ',', '.') }}</strong>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full font-bold text-[11px] {{ $badgeClass }}">
+                                {{ $statusLabel }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         @endif
 
@@ -136,14 +199,13 @@
                                             class="w-6 h-6 rounded-lg bg-[#c1753d] text-white font-bold text-xs flex items-center justify-center shadow-sm">+</button>
                                     </div>
                                 </template>
-                                <template x-if="getQty({{ $product->id }}) === 0">
-                                    <button type="button"
-                                        @click="addItem({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"
-                                        class="w-8 h-8 rounded-xl bg-[#c1753d] text-white font-bold text-base flex items-center justify-center hover:bg-[#a66231] shadow-sm transition"
-                                        title="Tambah ke Keranjang">
-                                        +
-                                    </button>
-                                </template>
+                                <button type="button"
+                                    x-show="getQty({{ $product->id }}) === 0"
+                                    @click="addItem({{ $product->id }}, @js($product->name), {{ (float) $product->price }})"
+                                    class="w-8 h-8 rounded-xl bg-[#c1753d] text-white font-bold text-base flex items-center justify-center hover:bg-[#a66231] shadow-sm transition"
+                                    title="Tambah ke Keranjang">
+                                    +
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -189,3 +251,106 @@
             </template>
         </div>
     </div>
+
+    <!-- Modal Keranjang -->
+    <div x-show="openCart" x-cloak class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+        <div @click.away="openCart = false" class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <h3 class="font-bold text-base text-gray-800">Keranjang - Meja {{ $table->table_number }}</h3>
+                <button type="button" @click="openCart = false" class="text-gray-400 hover:text-gray-700 text-lg">&times;</button>
+            </div>
+
+            <form action="{{ route('order.table.submit', ['table_code' => $table->table_code ?? $table->code ?? $table->table_number ?? $table->id]) }}" method="POST">
+                @csrf
+                <div class="space-y-3 mb-4">
+                    <template x-for="(item, idx) in cart" :key="item.id">
+                        <div class="flex items-center justify-between gap-2 bg-orange-50/50 p-3 rounded-xl border border-orange-100">
+                            <div class="min-w-0 flex-1">
+                                <p class="font-bold text-sm text-gray-800 truncate" x-text="item.name"></p>
+                                <p class="text-xs text-[#c1753d] font-semibold" x-text="'Rp ' + (item.price * item.qty).toLocaleString('id-ID')"></p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="decrement(item.id)" class="w-6 h-6 rounded-lg bg-white border text-xs font-bold">-</button>
+                                <span class="text-xs font-bold w-5 text-center" x-text="item.qty"></span>
+                                <button type="button" @click="addItem(item.id, item.name, item.price)" class="w-6 h-6 rounded-lg bg-[#c1753d] text-white text-xs font-bold">+</button>
+                            </div>
+                            <input type="hidden" :name="'items[' + idx + '][product_id]'" :value="item.id">
+                            <input type="hidden" :name="'items[' + idx + '][quantity]'" :value="item.qty">
+                        </div>
+                    </template>
+                </div>
+
+                <div class="mb-3">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Pemesan (Opsional)</label>
+                    <input type="text" name="customer_name" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Contoh: Budi">
+                </div>
+
+                <div class="mb-3">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Metode Pembayaran</label>
+                    <select name="payment_method" required class="w-full border rounded-xl px-3 py-2 text-sm bg-white">
+                        <option value="">-- Pilih Metode Pembayaran --</option>
+                        <option value="qris">QRIS</option>
+                        <option value="cash">Tunai / Kasir</option>
+                        <option value="transfer">Transfer Bank</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">Catatan (Opsional)</label>
+                    <input type="text" name="notes" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Contoh: Less sugar, es sedikit">
+                </div>
+
+                <div class="flex items-center justify-between font-bold text-sm border-t pt-3 mb-4">
+                    <span>Total Bayar</span>
+                    <span class="text-[#c1753d]" x-text="'Rp ' + totalPrice().toLocaleString('id-ID')"></span>
+                </div>
+
+                <button type="submit" class="w-full py-3 bg-[#c1753d] text-white rounded-xl font-bold text-sm hover:bg-[#a66231] transition">
+                    Kirim Pesanan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function tableOrderApp() {
+            return {
+                openCart: false,
+                cart: [],
+                addItem(id, name, price) {
+                    const found = this.cart.find(i => i.id === id);
+                    if (found) {
+                        found.qty += 1;
+                    } else {
+                        this.cart.push({ id, name, price: Number(price), qty: 1 });
+                    }
+                },
+                decrement(id) {
+                    const idx = this.cart.findIndex(i => i.id === id);
+                    if (idx !== -1) {
+                        if (this.cart[idx].qty > 1) {
+                            this.cart[idx].qty -= 1;
+                        } else {
+                            this.cart.splice(idx, 1);
+                        }
+                    }
+                    if (this.cart.length === 0) {
+                        this.openCart = false;
+                    }
+                },
+                getQty(id) {
+                    const found = this.cart.find(i => i.id === id);
+                    return found ? found.qty : 0;
+                },
+                totalItems() {
+                    return this.cart.reduce((sum, i) => sum + i.qty, 0);
+                },
+                totalPrice() {
+                    return this.cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>

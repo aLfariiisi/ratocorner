@@ -58,6 +58,7 @@
             font-family: 'Outfit', sans-serif;
         }
     </style>
+    @stack('styles')
 </head>
 
 <body class="flex h-screen overflow-hidden">
@@ -119,6 +120,15 @@
             </a>
 
             <!-- LAPORAN: KHUSUS OWNER & MANAGER (Kasir DILARANG KERAS) -->
+
+            <!-- Pesan Kontak (Owner & Manager) -->
+            @if(auth()->user() && (auth()->user()->isOwner() || auth()->user()->isManager()))
+            <a href="{{ route('admin.contact-messages.index') }}"
+                class="flex items-center gap-3 px-4 py-2.5 rounded-lg {{ request()->routeIs('admin.contact-messages*') ? 'bg-orange-50 text-primary font-semibold' : 'text-gray-700 hover:bg-orange-50 hover:text-primary' }} transition">
+                <i class="fa-solid fa-envelope w-5"></i> Pesan Kontak
+            </a>
+            @endif 
+            
             @can('access-reports')
                 <div class="pt-3 pb-1">
                     <p class="px-4 text-[10px] font-bold uppercase tracking-wider text-gray-400">Laporan & Keuangan</p>
@@ -221,6 +231,7 @@
         </main>
     </div>
 
+    @stack('scripts')
 </body>
 
 </html>

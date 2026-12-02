@@ -88,6 +88,56 @@
             @error('logo') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
         </div>
 
+        {{-- Seksi Halaman About Us --}}
+        <div class="border-t border-gray-100 pt-6 mt-6">
+            <h2 class="text-base font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-primary"></i> Konten Halaman About Us
+            </h2>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Singkat (Header About)</label>
+                <textarea name="about_description" rows="2" placeholder="Menyajikan lebih dari sekadar secangkir kopi..."
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">{{ old('about_description', $setting->about_description) }}</textarea>
+                @error('about_description') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Visi Kami</label>
+                <textarea name="about_vision" rows="3" placeholder="Tuliskan visi cafe..."
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">{{ old('about_vision', $setting->about_vision) }}</textarea>
+                @error('about_vision') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Misi Kami</label>
+                <p class="text-xs text-gray-400 mb-1">Tulis setiap poin misi di baris baru (Enter untuk baris baru).</p>
+                <textarea name="about_mission" rows="5" placeholder="Menyajikan kopi dengan kualitas terbaik.&#10;Memberikan pelayanan yang ramah.&#10;..."
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">{{ old('about_mission', $setting->about_mission) }}</textarea>
+                @error('about_mission') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Foto About (Opsional — tampil di samping Visi & Misi)</label>
+                <p class="text-xs text-gray-400 mb-1">Jika kosong, foto logo cafe akan digunakan sebagai gantinya.</p>
+                @if($setting->about_image_path)
+                    <div class="mb-2 p-2 bg-orange-50/50 rounded-lg border border-orange-100 inline-block">
+                        <img src="{{ asset('storage/' . $setting->about_image_path) }}" alt="Foto About" class="h-20 object-cover rounded">
+                    </div>
+                @endif
+                <input type="file" name="about_image" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-primary hover:file:bg-orange-100">
+                @error('about_image') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">URL Embed Google Maps (Halaman Kontak)</label>
+                <p class="text-xs text-gray-400 mb-1">Buka Google Maps → Bagikan → Sematkan peta → salin src="..." dari iframe.</p>
+                <input type="text" name="maps_embed_url" value="{{ old('maps_embed_url', $setting->maps_embed_url) }}"
+                    placeholder="https://www.google.com/maps/embed?pb=..."
+                    class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-primary">
+                @error('maps_embed_url') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+            </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Header Struk Cetak</label>

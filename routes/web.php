@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CafeSettingController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\IngredientController;
@@ -26,6 +27,7 @@ Route::get('/products', [PublicController::class, 'products'])->name('products.i
 Route::get('/products/{product}', [PublicController::class, 'showProduct'])->name('products.show');
 Route::get('/about', [PublicController::class, 'about'])->name('about');
 Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'submitContact'])->name('contact.submit');
 Route::view('/faq', 'faq')->name('faq');
 Route::view('/terms', 'terms')->name('terms');
 Route::view('/privacy', 'privacy')->name('privacy');
@@ -111,6 +113,13 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
     Route::prefix('settings')->name('settings.')->middleware('role:owner,manager')->group(function () {
         Route::get('/', [CafeSettingController::class, 'edit'])->name('edit');
         Route::put('/', [CafeSettingController::class, 'update'])->name('update');
+    });
+
+    // 6b. Pesan Kontak dari Halaman Website (hanya Owner & Manager)
+    Route::middleware('role:owner,manager')->group(function () {
+        Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('contact-messages.index');
+        Route::get('/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->name('contact-messages.show');
+        Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
     });
 
     // 7. Manajemen Akun Staf & Reset Password (KHUSUS OWNER SAJA)

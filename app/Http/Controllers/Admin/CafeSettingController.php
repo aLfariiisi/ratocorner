@@ -36,7 +36,14 @@ class CafeSettingController extends Controller
             $validated['logo_path'] = $request->file('logo')->store('cafe', 'public');
         }
 
-        unset($validated['logo']);
+        if ($request->hasFile('about_image')) {
+            if ($setting->about_image_path && Storage::disk('public')->exists($setting->about_image_path)) {
+                Storage::disk('public')->delete($setting->about_image_path);
+            }
+            $validated['about_image_path'] = $request->file('about_image')->store('cafe', 'public');
+        }
+
+        unset($validated['logo'], $validated['about_image']);
 
         $setting->update($validated);
 

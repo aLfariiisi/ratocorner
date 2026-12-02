@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CafeSetting;
 use App\Models\Category;
+use App\Models\ContactMessage;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
@@ -67,6 +68,20 @@ class PublicController extends Controller
         $setting = CafeSetting::getSettings();
 
         return view('contact', compact('setting'));
+    }
+
+    public function submitContact(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:100'],
+            'subject' => ['required', 'string', 'max:200'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        ContactMessage::create($validated);
+
+        return back()->with('success', 'Pesan Anda berhasil dikirim! Kami akan segera menghubungi Anda.');
     }
 
     public function cart(): View

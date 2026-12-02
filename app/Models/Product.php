@@ -29,6 +29,17 @@ class Product extends Model
     /** @use HasFactory<ProductFactory> */
     use HasFactory, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        $cleanupRecipes = function (Product $product) {
+            $product->recipes()->delete();
+            $product->ingredients()->detach();
+        };
+
+        static::deleting($cleanupRecipes);
+        static::forceDeleting($cleanupRecipes);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

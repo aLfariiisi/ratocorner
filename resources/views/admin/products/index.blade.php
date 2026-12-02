@@ -29,10 +29,15 @@
         </thead>
         <tbody class="divide-y divide-gray-100 text-sm">
             @forelse($products as $product)
+            @php
+                $rawImg = $product->image_path ?? $product->image ?? '';
+                $cleanImg = ltrim(preg_replace('#^(storage/|public/)#', '', $rawImg), '/');
+                $isProductActive = (bool) ($product->is_available ?? $product->is_active ?? false);
+            @endphp
             <tr class="hover:bg-gray-50 transition">
                 <td class="py-4 px-6 text-center">
-                    @if($product->image)
-                        <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-12 h-12 object-cover rounded bg-gray-100 mx-auto">
+                    @if($cleanImg && file_exists(storage_path('app/public/' . $cleanImg)))
+                        <img src="{{ asset('storage/' . $cleanImg) }}" alt="{{ $product->name }}" class="w-12 h-12 object-cover rounded bg-gray-100 mx-auto">
                     @else
                         <div class="w-12 h-12 bg-gray-100 flex items-center justify-center rounded mx-auto text-gray-400 text-xs">No Img</div>
                     @endif
@@ -49,8 +54,8 @@
                 <td class="py-4 px-6 font-bold text-[#c28455]">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                 
                 <td class="py-4 px-6 text-center">
-                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $product->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600' }}">
-                        {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $isProductActive ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600' }}">
+                        {{ $isProductActive ? 'Aktif' : 'Nonaktif' }}
                     </span>
                 </td>
                 <td class="py-4 px-6 text-center space-x-3">

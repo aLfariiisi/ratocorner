@@ -13,10 +13,17 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
         <!-- Gambar Produk -->
         <div class="bg-gray-50 rounded-xl p-8 flex items-center justify-center border h-96 overflow-hidden">
-            @if($product->image)
-                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" class="w-full h-full object-cover rounded-lg">
-            @else
+            @php
+                $rawImg = $product->image_path ?? $product->image ?? '';
+                $cleanImg = ltrim(preg_replace('#^(storage/|public/)#', '', $rawImg), '/');
+            @endphp
+
+            @if($cleanImg && file_exists(storage_path('app/public/' . $cleanImg)))
+                <img src="{{ asset('storage/' . $cleanImg) }}" alt="{{ $product->name }}" class="w-full h-full object-cover rounded-lg">
+            @elseif(file_exists(public_path('images/coffee-cup-1.png')))
                 <img src="{{ asset('images/coffee-cup-1.png') }}" alt="{{ $product->name }}" class="w-3/4 object-contain">
+            @else
+                <span class="text-sm text-gray-400">Gambar produk belum tersedia</span>
             @endif
         </div>
 
