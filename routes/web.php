@@ -19,6 +19,11 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
+
+Route::get('/health', function () {
+    return response()->json(['status' => 'ok']);
+});
+
 // --------------------------------------------------------------------------
 // Public / Customer Routes
 // --------------------------------------------------------------------------
