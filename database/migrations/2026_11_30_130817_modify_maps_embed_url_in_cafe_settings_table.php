@@ -8,7 +8,7 @@ class ModifyMapsEmbedUrlInCafeSettingsTable extends Migration
     public function up()
     {
         Schema::table('cafe_settings', function (Blueprint $table) {
-            $table->text('maps_embed_url')->change(); // Mengubah tipe data menjadi TEXT
+            $table->text('maps_embed_url')->nullable()->change(); // Mengubah tipe data menjadi TEXT
         });
     }
 

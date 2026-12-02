@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('order_number');
             $table->foreignId('deleted_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('reason');
-            $table->json('order_data'); // Snapshot of order & items before deletion
+            $table->longText('order_data'); // Snapshot of order & items before deletion
             $table->timestamps();
         });
     }
